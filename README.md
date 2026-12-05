@@ -40,4 +40,9 @@
   - cpp
     - [Part 1](https://github.com/BruceChanJianLe/aoc/blob/master/2025/day7/cpp/day7_part1.cpp)
     - [Part 2](https://github.com/BruceChanJianLe/aoc/blob/master/2025/day7/cpp/day7_part2.cpp)
+- Day 08: Playground
+  - cpp
+    - [Part 1](https://github.com/BruceChanJianLe/aoc/blob/master/2025/day8/cpp/day8_part1.cpp)
+    - [Part 2](https://github.com/BruceChanJianLe/aoc/blob/master/2025/day8/cpp/day8_part2.cpp)
+
 </details>
