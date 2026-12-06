@@ -1,12 +1,15 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <functional>
+#include <numeric>
 #include <print>
 #include <ranges>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <vector>
 
 #include "input_reader.hpp"
 
@@ -17,8 +20,7 @@ struct Node {
 };
 
 int main(int argc, char *argv[]) {
-  // "test" -> test_input.txt, "cjl" -> cjl_input.txt, "brina" ->
-  // brina_input.txt
+
   const std::string_view input_path = argc > 1 ? argv[1] : "test";
 
   const auto inputs = aoc::InputReader::get_input<std::string>(input_path);
@@ -56,51 +58,86 @@ int main(int argc, char *argv[]) {
   };
 
   std::vector<Pair> pairs;
-  pairs.reserve(nodes.size() * 0.5);
-  for (auto [curr_idx, curr_node] : std::views::enumerate(nodes)) {
-    int idx{-1};
-    long long dist{std::numeric_limits<long long>::max()};
-    for (auto [id, node] : std::views::enumerate(nodes)) {
-      if (id == curr_idx)
-        continue;
+  pairs.reserve(nodes.size() * (nodes.size() - 1) / 2);
 
-      long long curr_dist = std::pow(curr_node.x - node.x, 2) +
-                            std::pow(curr_node.y - node.y, 2) +
-                            std::pow(curr_node.z - node.z, 2);
-
-      if (dist > curr_dist) {
-        idx = id;
-        dist = curr_dist;
-      }
+  auto vnodes = std::span(nodes);
+  for (auto [i, curr_node] : std::views::enumerate(vnodes)) {
+    for (auto [j, node] : std::views::enumerate(vnodes.subspan(i + 1))) {
+      const long long dx = curr_node.x - node.x;
+      const long long dy = curr_node.y - node.y;
+      const long long dz = curr_node.z - node.z;
+      pairs.emplace_back(i, j + i + 1, dx * dx + dy * dy + dz * dz);
     }
-    pairs.emplace_back(curr_idx > idx ? idx : curr_idx,
-                       curr_idx > idx ? curr_idx : idx, dist);
   }
 
-  std::println("Pairing...");
-  for (const auto &pair : pairs) {
-    std::println("{} - {}, dist: {}", pair.n1, pair.n2, pair.d);
-  }
+  // std::println("Pairing...");
+  // for (const auto &pair : pairs) {
+  //   std::println("{} - {}, dist: {}", pair.n1, pair.n2, pair.d);
+  // }
 
   // Sort
   std::ranges::sort(pairs, {}, &Pair::d);
+
   std::println("Sorting...");
   for (const auto &pair : pairs) {
     std::println("{} - {}, dist: {}", pair.n1, pair.n2, pair.d);
   }
 
-  // Unique
-  auto [first, last] =
-      std::ranges::unique(pairs, [](const Pair &p1, const Pair &p2) {
-        return p1.n1 == p2.n1 && p1.n2 == p2.n2;
-      });
-  pairs.erase(first, last);
+  // Kruskal minimum spanning tree
+  struct UnionFind {
+    std::vector<int> parents;
 
-  std::println("Unique...");
-  for (const auto &pair : pairs) {
-    std::println("{} - {}, dist: {}", pair.n1, pair.n2, pair.d);
+    explicit UnionFind(const int n) : parents(n, -1) {}
+
+    // Find the root of x with path compression
+    int find(const int x) {
+      if (parents[x] < 0) {
+        return x;
+      } else {
+        return parents[x] = find(parents[x]);
+      }
+    }
+
+    bool unite(int a, int b) {
+      a = find(a);
+      b = find(b);
+
+      // Cycle detection
+      if (a == b) {
+        return false;
+      }
+
+      if (parents[a] > parents[b]) {
+        std::swap(a, b);
+      }
+      parents[a] += parents[b];
+      parents[b] = a;
+      return true;
+    }
+  };
+
+  auto connect = [](int connections, const int size,
+                    std::vector<Pair> &pairs) -> std::vector<int> {
+    UnionFind uf(size);
+    for (auto i = 0; i < connections; ++i) {
+      uf.unite(pairs[i].n1, pairs[i].n2);
+    }
+
+    return uf.parents;
+  };
+
+  std::vector<int> parents;
+  if (input_path == "test") {
+    parents = connect(10, nodes.size(), pairs);
+  } else {
+    parents = connect(1000, nodes.size(), pairs);
   }
 
-  // long long result{0};
+  std::ranges::sort(parents);
+
+  std::println("result: {}",
+               std::abs(std::accumulate(parents.begin(), parents.begin() + 3, 1,
+                                        std::multiplies<>{})));
+
   return 0;
 }
