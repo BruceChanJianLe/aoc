@@ -57,3 +57,6 @@ add_subdirectory(day7/cpp)
 
 # Add day8
 add_subdirectory(day8/cpp)
+
+# Add day9
+add_subdirectory(day9/cpp)
