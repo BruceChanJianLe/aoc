@@ -44,5 +44,9 @@
   - cpp
     - [Part 1](https://github.com/BruceChanJianLe/aoc/blob/master/2025/day8/cpp/day8_part1.cpp)
     - [Part 2](https://github.com/BruceChanJianLe/aoc/blob/master/2025/day8/cpp/day8_part2.cpp)
+- Day 09: Movie Theater
+  - cpp
+    - [Part 1](https://github.com/BruceChanJianLe/aoc/blob/master/2025/day9/cpp/day9_part1.cpp)
+    - [Part 2](https://github.com/BruceChanJianLe/aoc/blob/master/2025/day9/cpp/day9_part2.cpp)
 
 </details>
